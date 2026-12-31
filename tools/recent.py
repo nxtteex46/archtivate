@@ -1,4 +1,4 @@
-"""เตรียมรูปงานชุดใหม่ 9 งาน: ดึงรูปจากไฟล์นำเสนอโดยไม่เอากรอบหน้า (กรอบมีชื่อและเบอร์ลูกค้า) ย่อ และบันทึกขนาดลง tools/images.json
+"""เตรียมรูปงานชุดใหม่ 10 งาน: ดึงรูปจากไฟล์นำเสนอโดยไม่เอากรอบหน้า (กรอบมีชื่อและเบอร์ลูกค้า) ย่อ และบันทึกขนาดลง tools/images.json
 รัน: python3 -I tools/recent.py "<โฟลเดอร์ไฟล์นำเสนอ>" "<โฟลเดอร์รูปถ่ายทางเชื่อม 3.webp 4.webp>"
 ตัวเลขท้ายชื่อไฟล์คือเลขรูปใน PDF (xref)"""
 import sys, os, json
@@ -7,7 +7,7 @@ import fitz, numpy as np
 from PIL import Image, ImageChops
 from concurrent.futures import ThreadPoolExecutor
 SRC, PH = sys.argv[1:3]; ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-FILES = dict(family='241001_', golf='240108_', space='230906_', walk='251120_', pool='pool villar', sand='SANDHAVEN', cat='Catalog', twin='241213_', yok='250902_')
+FILES = dict(family='241001_', golf='240108_', space='230906_', walk='251120_', pool='pool villar', sand='SANDHAVEN', cat='Catalog', twin='241213_', yok='250902_', marble='INTERIOR_')
 DOC = {k: fitz.open(os.path.join(SRC, next(f for f in os.listdir(SRC) if s in f and f.lower().endswith('.pdf')))) for k, s in FILES.items()}
 GREY = (222, 225, 227)
 def pic(k, x, bg=(255, 255, 255)):
@@ -37,6 +37,8 @@ JOBS = {
   ('sh-front', 'sand', 271), ('sh-front2', 'sand', 265), ('sh-recep', 'sand', 290), ('sh-hall', 'sand', 306), ('sh-work', 'sand', 323), ('sh-work2', 'sand', 333), ('sh-bunk', 'sand', 349), ('sh-family', 'sand', 365),
   ('hc-nord', 'cat', 521), ('hc-terra', 'cat', 455), ('hc-elegant', 'cat', 391),
   ('yk-wait', 'yok', 327), ('yk-recep', 'yok', 47), ('yk-counter', 'yok', 63), ('yk-up', 'yok', 87), ('yk-coffee', 'yok', 98), ('yk-treat', 'yok', 123), ('yk-staff', 'yok', 112)]},
+ **{n: (lambda x=x: pic('marble', x)) for n, x in [('mh-hall', 863), ('mh-entry', 870), ('mh-stair', 898), ('mh-dining', 884), ('mh-kitchen', 962), ('mh-master', 1181), ('mh-master2', 1188), ('mh-twin', 1118), ('mh-bed3', 1231), ('mh-tub', 1146), ('mh-laundry', 990)]},
+ 'mh-tv': lambda: pic('marble', 926).crop((0, 54, 1450, 984)), 'mh-sofa': lambda: pic('marble', 933).crop((0, 90, 1448, 1019)), 'mh-plan1': lambda: trim(pic('marble', 1159)), 'mh-plan2': lambda: trim(pic('marble', 1174)),
  'pv-model': lambda: pic('pool', 1268), 'pv-plan1': lambda: trim(pic('pool', 1275)), 'pv-plan2': lambda: trim(pic('pool', 1300)),
  'sp-plan': lambda: pic('space', 21), 'yk-plan1': lambda: trim(pic('yok', 309)), 'yk-plan2': lambda: trim(pic('yok', 370)),
  'hc-nord-plan': lambda: trim(pic('cat', 606)), 'hc-terra-plan': lambda: trim(pic('cat', 516)), 'hc-elegant-plan': lambda: trim(pic('cat', 450)),
