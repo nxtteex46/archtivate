@@ -27,7 +27,7 @@ const len = p => p.reduce((s, q, i) => i ? s + dist(p[i - 1], q) : 0, 0);
 /* ---------- เชดเดอร์ ---------- */
 const HEAD = `#version 300 es
 precision highp float; precision highp sampler2D; uniform mat3 uR; uniform vec3 uPos; uniform vec2 uF, uO, uRes;
-`, CLIP = `vec4 clip(vec3 w) { vec3 c = uR * (w - uPos); return vec4(c.x * uF.x - uO.x * c.z, c.y * uF.y - uO.y * c.z, -1.0008 * c.z - .036, -c.z); }
+`, CLIP = `vec4 clip(vec3 w) { vec3 c = uR * (w - uPos); /* กล้องอยู่สูงกว่าตึก ขยับระยะตัดใกล้ออกไป ความลึกละเอียดขึ้น ผิวที่ชิดกันไม่กะพริบ */ float n = max(.018, (uPos.y - 1.5) * .4); return vec4(c.x * uF.x - uO.x * c.z, c.y * uF.y - uO.y * c.z, -((45. + n) * c.z + 90. * n) / (45. - n), -c.z); }
 `;
 /* ท่อ: หน้าตัดเปลี่ยนจากวงกลม (โลโก้) เป็นแผ่นผนัง */
 const TV = HEAD + CLIP + `
@@ -61,14 +61,14 @@ void main() { if (vP.x > uDraw - .4) discard; vec3 N = normalize(vN), V = normal
 /* โมเดล: แสงอบสองชุด กลางวัน / เปิดไฟ  วัสดุค่อยๆ เปลี่ยนจากโมเดลขาวเป็นของจริง */
 const MV = HEAD + CLIP + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT; layout(location=3) in uint aM; uniform vec4 uQ; uniform float uMir, uGrow, uCtr;
-out vec3 vP, vN; out vec2 vT; flat out int vM;
-void main() { vec3 w = aP * uQ.w + uQ.xyz; vM = int(aM); if (vM == 4 || vM == 8 || vM == 17) { float g = clamp(uGrow * 2. - (w.x / 8.4), 0., 1.); w.y = g < .03 ? -.3 : w.y * (1. - pow(1. - g, 3.)); }
+out vec3 vP, vN; centroid out vec2 vT; flat out int vM;
+void main() { vec3 w = aP * uQ.w + uQ.xyz; vM = int(aM); /* ฐานใต้พื้นชิดพื้นห้องเกินไป แย่งกันโชว์ */ if (vM == 13) w.y = min(w.y, -.02); if (vM == 4 || vM == 8 || vM == 17) { float g = clamp(uGrow * 2. - (w.x / 8.4), 0., 1.); w.y = g < .03 ? -.3 : w.y * (1. - pow(1. - g, 3.)); }
   /* เคาน์เตอร์ในรูปโถงอยู่ลึกกว่าในรูปเคาน์เตอร์เล็กน้อย เลื่อนตามรูปที่กำลังดู */ if (w.y < .23 && w.x > 3.3 && w.x < 4.2 && w.z > 2.7 && w.z < 3.3) w.z += uCtr;
   vP = w; vN = aN; vT = aT; if (uMir > .5) { w.y = -w.y; } gl_Position = clip(w); if (uMir > .5) gl_Position.x *= 1.; }`;
 const SV = MV.replace('uniform vec4 uQ;', 'uniform vec4 uQ; uniform mat4 uLM;').replace('gl_Position = clip(w);', 'gl_Position = uLM * vec4(w, 1.);');
 const SF = HEAD + `in vec3 vP; flat in int vM; void main() { if (vP.y > .84 && (vM == 3 || vM == 5 || vM == 6 || vM == 7 || vM == 10 || vM == 18)) discard; }`;
 const MF = HEAD + `precision highp sampler2DShadow; uniform sampler2DShadow uSh; uniform mat4 uSM; uniform vec3 uSun, uSc; uniform float uSk, uRun, uFr, uDusk;
-in vec3 vP, vN; in vec2 vT; flat in int vM; uniform sampler2D uDay, uNight, uRefl; uniform float uMir, uN, uReal, uLine, uGlow, uFade, uGloss, uExp, uMint, uGrow, uTone; uniform vec4 uOv[3], uMain, uThin; uniform vec3 uOt; out vec4 o;
+in vec3 vP, vN; centroid in vec2 vT; flat in int vM; uniform sampler2D uDay, uNight, uRefl; uniform float uMir, uN, uReal, uLine, uGlow, uFade, uGloss, uExp, uMint, uGrow, uTone; uniform vec4 uOv[3], uMain, uThin; uniform vec3 uOt; out vec4 o;
 float h1(float n) { return fract(sin(n * 91.345) * 47453.5); }
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
@@ -118,7 +118,7 @@ void main() {
   if (uMir < .5 && uGloss > 0. && gloss > 0. && vM == 1) { vec2 s = gl_FragCoord.xy / uRes; float nv = max(dot(N, V), 0.), fr = .035 + .55 * pow(1. - nv, 4.); float z = length(uPos - vP), ld = 1.2 + 1.6 * smoothstep(.3, 3., z) * 0. ; vec2 j = (vec2(h2(gl_FragCoord.xy), h2(gl_FragCoord.yx + 7.)) - .5) * .006;
     vec3 r = textureLod(uRefl, s + j * vec2(.6, 1.6), 2.2).rgb * .6 + textureLod(uRefl, s + j, 3.8).rgb * .4; c = c * (1. - fr * .6 * uGloss) + r * fr * uGloss * 1.15; }
   o = vec4(c, uFade); }`;
-const GF = HEAD + `in vec3 vP, vN; in vec2 vT; flat in int vM; uniform float uFade, uN; out vec4 o; void main() { float nv = abs(dot(normalize(vN), normalize(uPos - vP))), near = smoothstep(.35, 1.1, length(uPos - vP)); o = vec4(vec3(.75, .88, 1.) * mix(.55, .25, uN), (.10 + .4 * pow(1. - nv, 3.)) * uFade * near); }`;
+const GF = HEAD + `in vec3 vP, vN; centroid in vec2 vT; flat in int vM; uniform float uFade, uN; out vec4 o; void main() { float nv = abs(dot(normalize(vN), normalize(uPos - vP))), near = smoothstep(.35, 1.1, length(uPos - vP)); o = vec4(vec3(.75, .88, 1.) * mix(.55, .25, uN), (.10 + .4 * pow(1. - nv, 3.)) * uFade * near); }`;
 const QV = `#version 300 es
 out vec2 v; void main() { v = vec2(gl_VertexID == 1 ? 2. : 0., gl_VertexID == 2 ? 2. : 0.); gl_Position = vec4(v * 2. - 1., .9999, 1.); }`;
 const BF = HEAD + BACK + `out vec4 o; void main() { o = vec4(back(gl_FragCoord.xy), 1.); }`;
@@ -155,9 +155,10 @@ const FLOOR = [[4.17, 1, .575, .70, 4.14, 2.29, .5, .45, 2.56, 2.45, .55, .63, -
   [4.17, 1, .575, .70, 4.172, 2.257, .438, .49, 2.602, 2.406, .585, .597, -.28, .412, -.059, 2.13, 2.363, 4.047, .917, 1.86, 1.86, 5.133, .86],
   [4.15, 1.02, .575, .70, 4.127, 2.28, .498, .449, 2.523, 2.405, .532, .629, -.28, -.19, .014, 2.255, 2.37, 3.959, 1.192, 1.795, 1.89, 5.2, .92],
   [4.17, 1, .575, .70, 4.251, 2.424, .517, .61, 2.51, 2.544, .645, .738, -.28, -.273, .5, 2.385, 2.423, 4.046, .835, 1.86, 1.86, 5.133, .86]];
+/* เข้าอาคารทางช่องหน้าต่างด้านหน้า แล้วผ่านกลางบานประตู  ห้ามให้เส้นทางตัดผนัง จอจะมืดวาบหนึ่งเฟรม */
 const KEYS = {
-  wide: () => [[.225, orbit(.42, -.72, 9.8, 1.18, [4.15, .1, 2.1], [-.12, .16])], [.30, orbit(.10, -1.14, 9.6, 1.18, [4.15, 0, 2.1], [-.14, .16])], [.42, orbit(-.46, -.72, 8.8, 1.22, [4.3, .1, 2.1], [-.12, .16])], [.52, at(8.75, 1.35, 2.45, -Q + .06, -.36, .85)], [.58, at(7.75, .51, 2.2, -Q, -.05, .72)], [.65, at(6.2, .48, 2.18, -Q, 0, .70)], [.72, at(4.9, .46, 2.2, -Q - .10, 0, .70)]],
-  tall: () => [[.15, orbit(-.34, -1.44, 14, .66, [4.17, 0, 2.1], [0, .1])], [.19, orbit(-.86, -1.12, 14, .64, [4.15, 0, 2.15], [-.03, .18])], [.23, orbit(-1.22, -.84, 14, .70, [4.1, .1, 2.2], [-.04, .24])], [.30, orbit(-Q, -1.12, 14, .92, [4.1, 0, 2.1], [0, .27])], [.42, orbit(-1.84, -.76, 13, .92, [4.3, .1, 2.1], [0, .27])], [.52, at(9.0, 1.45, 2.3, -Q + .02, -.42, .62)], [.58, at(7.75, .51, 2.2, -Q, -.07, .5)], [.65, at(6.2, .48, 2.18, -Q, 0, .48)], [.72, at(4.9, .46, 2.2, -Q - .10, 0, .47)]] };
+  wide: () => [[.225, orbit(.42, -.72, 9.8, 1.18, [4.15, .1, 2.1], [-.12, .16])], [.30, orbit(.10, -1.14, 9.6, 1.18, [4.15, 0, 2.1], [-.14, .16])], [.42, orbit(-.46, -.72, 8.8, 1.22, [4.3, .1, 2.1], [-.12, .16])], [.50, at(9.3, .98, 2.05, -Q + .04, -.24, .84)], [.545, at(8.38, .54, 2.06, -Q, -.06, .76)], [.58, at(7.75, .50, 2.055, -Q, -.04, .72)], [.61, at(7.1, .49, 2.056, -Q, -.01, .71)], [.65, at(6.2, .48, 2.18, -Q, 0, .70)], [.72, at(4.9, .46, 2.2, -Q - .10, 0, .70)]],
+  tall: () => [[.15, orbit(-.34, -1.44, 14, .66, [4.17, 0, 2.1], [0, .1])], [.19, orbit(-.86, -1.12, 14, .64, [4.15, 0, 2.15], [-.03, .18])], [.23, orbit(-1.22, -.84, 14, .70, [4.1, .1, 2.2], [-.04, .24])], [.30, orbit(-Q, -1.12, 14, .92, [4.1, 0, 2.1], [0, .27])], [.42, orbit(-1.84, -.76, 13, .92, [4.3, .1, 2.1], [0, .27])], [.50, at(9.5, 1.02, 2.05, -Q + .02, -.26, .62)], [.545, at(8.38, .54, 2.06, -Q, -.08, .53)], [.58, at(7.75, .50, 2.055, -Q, -.05, .5)], [.61, at(7.1, .49, 2.056, -Q, -.02, .49)], [.65, at(6.2, .48, 2.18, -Q, 0, .48)], [.72, at(4.9, .46, 2.2, -Q - .10, 0, .47)]] };
 /* เส้นทางเรียบ ไม่เลยจุดหมาย */
 const pchip = K => { const n = K.length, D = K[0][1].length, m = K.map(() => Array(D).fill(0)); for (let d = 0; d < D; d++) { const h = [], s = []; for (let i = 0; i < n - 1; i++) { h[i] = K[i + 1][0] - K[i][0]; s[i] = (K[i + 1][1][d] - K[i][1][d]) / h[i]; }
     for (let i = 1; i < n - 1; i++) m[i][d] = s[i - 1] * s[i] <= 0 ? 0 : 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / s[i - 1] + (h[i] + 2 * h[i - 1]) / s[i]); }
@@ -286,9 +287,9 @@ const draw = now => {
 };
 /* กดเลือกมุม */
 picks.forEach((b, i) => b.onclick = () => { const t = [.917, 1.227, 1.55][i]; if (still) { box.dataset.p = t; wake(); return; } scrollTo({ top: box.getBoundingClientRect().top + scrollY + t / END * (box.offsetHeight - H), behavior: 'smooth' }); });
-let raf = 0, last = 0, slow = 0, cnt = 0;
+let raf = 0, last = 0, slow = 0, cnt = 0, before = 0, fixed = false;
 const loop = now => { raf = 0; if (!seen || !ready) return; /* เมนูหรือค้นหาบังอยู่ ไม่ต้องวาด */ if (root.classList.contains('held')) { last = now; raf = requestAnimationFrame(loop); return; } const t = progress(), dt = now - last; cur = cur < 0 || still || box.dataset.p ? t : cur + (t - cur) * (1 - Math.exp(-Math.min(.1, dt / 1000) * 9)); last = now; if (Math.abs(t - cur) < .0002) cur = t; px += (mx - px) * .05; py += (my - py) * .05;
-  /* เครื่องช้า ลดความละเอียดเอง */ if (dt < 200) { slow += dt > 24 ? 1 : 0; if (++cnt === 45) { if (slow > 28 && scale > .5) { scale *= .75; size(); } slow = cnt = 0; } }
+  /* เครื่องช้า ลดความละเอียดเอง */ if (dt < 200 && !fixed) { slow += dt; if (++cnt === 45) { const ms = slow / 45; slow = cnt = 0; if (before && ms > before * .85) { scale /= .75; fixed = true; size(); } else if (ms > 24 && scale > .5) { before = ms; scale *= .75; size(); } else { fixed = scale <= .5; before = 0; } } }
   if (PLAN) { const a = still ? 1 : 1 - Math.exp(-Math.min(.1, dt / 1000) * 4); for (const i in v) v[i] += (g[i] - v[i]) * a; if (!still && !box.classList.contains('drag') && !room0) g.yaw += .00035; }
   draw(now); if (!still) raf = requestAnimationFrame(loop); };
 const wake = () => { if (seen && ready && !raf) raf = requestAnimationFrame(loop); };

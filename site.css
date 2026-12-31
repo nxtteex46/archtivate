@@ -1,5 +1,7 @@
 /* โทน: พื้นดำ ตัวขาว รูปเต็มจอ ชื่อใหญ่มุมขวาล่าง  ฟอนต์: Anton (หัวเรื่อง) Montserrat แบบบาง (เนื้อความ)  หน้าไทยใช้ Noto Sans Thai คู่กัน แบบแคบหนาในหัวเรื่อง แบบบางในเนื้อความ */
 *{box-sizing:border-box;margin:0;padding:0}
+/* ฟอนต์สำรองทรงใกล้กัน ใช้เฉพาะตอนฟอนต์จริงมาไม่ทัน */
+@font-face{font-family:"Anton F";src:local("HelveticaNeue-CondensedBlack"),local("Impact"),local("Roboto Condensed Bold");ascent-override:117%;descent-override:33%}
 :root{--bg:#000;--soft:#a9a9a9;--line:#333;--pad:clamp(20px,3.4vw,56px);--gap:2px;--sec:clamp(88px,17vh,190px);--ease:cubic-bezier(.2,.8,.2,1)}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);color-scheme:dark}
 body{font:300 17px/1.7 "Montserrat","Noto Sans Thai",system-ui,sans-serif;color:#fff;background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -10,7 +12,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}ul{lis
 .skip{position:absolute;left:-999px;z-index:20;background:#fff;color:#000;padding:12px}.skip:focus{left:8px;top:8px}
 h1,h2,h3{font-weight:300;text-wrap:balance}p,figcaption{text-wrap:pretty}
 .nw{white-space:nowrap}.giant .nw{white-space:normal;display:inline-block}
-.giant,.huge{font-family:"Anton","Noto Sans Thai",Impact,sans-serif;font-weight:400;font-synthesis:none;text-transform:uppercase;line-height:1.08}
+.giant,.huge{font-family:"Anton","Anton F","Noto Sans Thai",Impact,sans-serif;font-weight:400;font-synthesis:none;text-transform:uppercase;line-height:1.08}
 .giant{font-size:clamp(56px,9vw,172px);line-height:1.04}
 .huge{font-size:clamp(44px,5.6vw,108px)}
 .giant:lang(th),.huge:lang(th){font-weight:800;font-stretch:62.5%;line-height:1.24}
@@ -21,8 +23,9 @@ h1,h2,h3{font-weight:300;text-wrap:balance}p,figcaption{text-wrap:pretty}
 
 /* หัวเว็บและเมนูเต็มจอ */
 .top,.bar1{height:76px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between}
+/* ซ่อนก่อนค่อยเปลี่ยนพื้น ไม่ให้เห็นแถบดำแวบตอนเลื่อนลง */
 .top{position:fixed;z-index:10;inset:0 0 auto;transition:transform .5s var(--ease),background .3s}
-.top.solid{background:var(--bg)}.top.up{transform:translateY(-100%)}.top:focus-within{transform:none}
+.top.solid{background:var(--bg)}.top.up{transform:translateY(-100%);transition:transform .5s var(--ease),background 0s .5s}.top:focus-within{transform:none}
 /* ฝั่งขวา: ค้นหา ภาษา โลโก้  หน้าเปิดที่ซ่อนโลโก้ ค้นหากับภาษาจะชิดขวาแทน */
 .top{--lw:clamp(138px,12vw,190px);--gap:clamp(18px,2.4vw,40px)}.tools{display:flex;align-items:center;gap:var(--gap);transition:transform .6s var(--ease)}.open .tools{transform:translateX(calc(var(--lw) + var(--gap)))}
 .top a,.menu,.close,.seek,.langs a{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}
@@ -49,7 +52,7 @@ h1,h2,h3{font-weight:300;text-wrap:balance}p,figcaption{text-wrap:pretty}
 @media (min-width:900px){.sheetmenu nav{padding-right:calc(46vw + var(--pad))}.shots{display:block;position:absolute;right:var(--pad);top:100px;bottom:118px;width:46vw;min-height:320px;background:#111;overflow:hidden;animation:sheet .9s .34s backwards var(--ease)}}
 /* ค้นหา: กำแพงรูปผลงานทั้งหมด พิมพ์แล้วงานที่ตรงขยายใหญ่ งานอื่นดับหายไป  site.js คำนวณขนาดรูปให้พอดีจอ */
 .find{overflow:hidden}.find form{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 32px;padding:0 var(--pad)}
-.find .line{--fs:clamp(40px,min(6.6vw,11.6vh),118px);position:relative;padding-bottom:12px}.find input,.find .mir{font:400 var(--fs)/1.5 "Anton","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase;letter-spacing:0}:lang(th) .find input,:lang(th) .find .mir{font-weight:800;font-stretch:62.5%}
+.find .line{--fs:clamp(40px,min(6.6vw,11.6vh),118px);position:relative;padding-bottom:12px}.find input,.find .mir{font:400 var(--fs)/1.5 "Anton","Anton F","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase;letter-spacing:0}:lang(th) .find input,:lang(th) .find .mir{font-weight:800;font-stretch:62.5%}
 .find input{display:block;width:100%;height:1.5em;padding:0;border:0;border-radius:0;background:none;color:#fff;caret-color:#fff;outline:0;-webkit-appearance:none;appearance:none}.find input::placeholder{color:#757575;opacity:1}.find input::-webkit-search-cancel-button{display:none}
 .find .mir{position:fixed;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
 .find .line i{position:absolute;left:0;bottom:6px;width:var(--w,100%);height:2px;background:#fff;transition:width .4s var(--ease);animation:grow .8s .4s backwards var(--ease);transform-origin:left}.find .line i::before,.find .line i::after{content:"";position:absolute;top:-6px;width:2px;height:14px;background:#fff}.find .line i::after{right:0}
@@ -61,7 +64,7 @@ h1,h2,h3{font-weight:300;text-wrap:balance}p,figcaption{text-wrap:pretty}
 .info{flex:none;display:none;align-items:baseline;gap:4px 20px;padding:0 var(--pad) 22px;min-height:64px}.info b{font-size:clamp(22px,1.9vw,32px);font-weight:300;line-height:1.4;white-space:nowrap}.info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
 .find.off .hits{opacity:.3}.hits{transition:opacity .4s}.find.off .info{visibility:hidden}
 @media (min-width:900px){.hits .nm{position:absolute;inset:auto 0 0;padding:70px 18px 14px;background:linear-gradient(transparent,rgb(0 0 0/.72) 55%,rgb(0 0 0/.88))}.hits .nm span{color:#e2e2e2}.hits.mid .nm{padding:56px 14px 11px}.hits.mid .nm b{font-size:17px}.hits.mid .nm span{display:none}.hits.more{-webkit-mask:linear-gradient(#000 calc(100% - 56px),transparent);mask:linear-gradient(#000 calc(100% - 56px),transparent);padding-bottom:64px}.hits.tiny .nm{inset:0;padding:0;background:none;opacity:0;overflow:hidden}.hits.tiny~.info{display:flex}
-.hits.one .nm{inset:auto auto 0 calc(100% + clamp(24px,3vw,56px));width:calc(100vw - 2*var(--pad) - var(--tw) - clamp(24px,3vw,56px));padding:0;background:none}.hits.one b{font:400 clamp(34px,4.4vw,84px)/1.16 "Anton","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase;margin-bottom:8px}.hits.one b:lang(th){font-weight:800;font-stretch:62.5%;line-height:1.4}.hits.one span{font-size:17px}.hits.one mark{text-decoration-thickness:3px;text-underline-offset:.12em}}
+.hits.one .nm{inset:auto auto 0 calc(100% + clamp(24px,3vw,56px));width:calc(100vw - 2*var(--pad) - var(--tw) - clamp(24px,3vw,56px));padding:0;background:none}.hits.one b{font:400 clamp(34px,4.4vw,84px)/1.16 "Anton","Anton F","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase;margin-bottom:8px}.hits.one b:lang(th){font-weight:800;font-stretch:62.5%;line-height:1.4}.hits.one span{font-size:17px}.hits.one mark{text-decoration-thickness:3px;text-underline-offset:.12em}}
 @media (max-width:899px){.find .line{--fs:clamp(28px,min(9.2vw,11.6vh),64px)}.hits .on:not(:focus-visible){outline-color:transparent}.find form{grid-template-columns:minmax(0,1fr)}.count{text-align:left;padding:6px 0 0;font-size:15px}.quick{gap:0 22px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.quick button{flex:none;font-size:16px}.hits{gap:18px 10px}.hits .nm{padding-top:7px}.hits b{font-size:16px;line-height:1.45}.hits span{display:block;font-size:14px;line-height:1.5}}
 .hit::after{content:"";position:absolute;z-index:3;inset:10px;border:2px solid #fff;pointer-events:none;animation:snap 2.6s forwards var(--ease)}@keyframes snap{0%{opacity:0;transform:scale(1.08)}18%,70%{opacity:1;transform:none}100%{opacity:0}}
 /* ชี้ปุ่ม Menu: สองขีดกลายเป็นกากบาทแบบเมาส์ใน hero  ชี้รายการ: กรอบ snap เส้นลากไปหารูป */
@@ -89,9 +92,9 @@ h1,h2,h3{font-weight:300;text-wrap:balance}p,figcaption{text-wrap:pretty}
 
 /* แบบทาบของจริงตามการเลื่อน */
 /* ฉาก Soundvision บนหน้าแรก */
-.top.veil3::before{content:"";position:absolute;z-index:-1;inset:0 0 -50px;background:linear-gradient(rgb(0 0 0/.72),transparent);pointer-events:none}
+.top::before{content:"";position:absolute;z-index:-1;inset:0 0 -50px;background:linear-gradient(rgb(0 0 0/.72),transparent);pointer-events:none;opacity:0;transition:opacity .3s}.top.veil3::before{opacity:1}
 .sv{position:relative;height:680vh}.sv .stage{position:sticky;top:0;height:100svh;overflow:hidden}.sv canvas,.sv .real,.sv .real img{position:absolute;inset:0;width:100%;height:100%}.sv .real img{object-fit:cover}
-.sv canvas{opacity:0;transition:opacity .9s}.sv.ok canvas{opacity:1}.sv .real{clip-path:inset(0 calc(100% - var(--r,0%)) 0 0)}.ln{position:absolute;z-index:2;top:0;bottom:0;left:var(--r,0%);width:2px;margin-left:-1px;background:#fff;opacity:var(--on,0)}
+/* ภาพนิ่งรองระหว่างรอ 3D ไม่ให้จอดำ */.sv .stage{background:#000 url(img/sv-night.webp) 50%/cover}@media (max-aspect-ratio:1/1){.sv .stage{background-image:url(img/sv-night-t.webp)}}.sv canvas{opacity:0;transition:opacity .9s}.sv.ok canvas{opacity:1}.sv .real{clip-path:inset(0 calc(100% - var(--r,0%)) 0 0)}.ln{position:absolute;z-index:2;top:0;bottom:0;left:var(--r,0%);width:2px;margin-left:-1px;background:#fff;opacity:var(--on,0)}
 .sv .stage::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:radial-gradient(76% 100% at 100% 100%,rgb(0 0 0/.8),rgb(0 0 0/.42) 45%,transparent 100%);pointer-events:none}
 .tx{position:absolute;z-index:3;right:var(--pad);bottom:clamp(28px,6vh,64px);text-align:right;opacity:0;visibility:hidden}.tx p{margin-top:8px;font-size:clamp(16px,1.2vw,20px)}
 .lb{position:absolute;z-index:2;left:0;top:0;opacity:0;pointer-events:none;font-size:15px;line-height:1.2;white-space:nowrap;will-change:transform}.lb b{position:absolute;right:58px;top:-.6em;font-weight:400}.lb::before{content:"";position:absolute;right:0;top:0;width:48px;height:1px;background:rgb(255 255 255/.7)}.lb::after{content:"";position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:#fff}
@@ -116,7 +119,7 @@ h1,h2,h3{font-weight:300;text-wrap:balance}p,figcaption{text-wrap:pretty}
 .cell{position:relative;overflow:hidden}.cell>*{display:block;text-decoration:none;position:relative}
 .cell img,.cell .wipe{width:100%;aspect-ratio:3/2;object-fit:cover}.cell .wipe img{aspect-ratio:auto}.cell.wide{grid-column:1/-1}@media (min-width:761px){.cell.wide img,.cell.wide .wipe{aspect-ratio:21/9}.cell.wide>a>img,.cell.wide>img{object-position:50% 62%}.cell.wide .wipe img{aspect-ratio:auto}}
 /* ชี้การ์ดผลงาน: รูปหดเข้ากรอบบนตารางเขียนแบบ เมาส์กลายเป็นเส้นกากบาทกับป้ายดูงาน (site.js วัดกรอบให้ลงเส้นตารางพอดี) */
-.cell{--l:44px;--r:44px;--t:44px;--b:44px;--g:rgb(255 255 255/.13);--G:rgb(255 255 255/.26);background:linear-gradient(var(--G) 1px,transparent 1px) 0 var(--t)/110px 110px,linear-gradient(90deg,var(--G) 1px,transparent 1px) var(--l) 0/110px 110px,linear-gradient(var(--g) 1px,transparent 1px) 0 var(--t)/22px 22px,linear-gradient(90deg,var(--g) 1px,transparent 1px) var(--l) 0/22px 22px,#000}
+.cell{--l:44px;--r:44px;--t:44px;--b:44px;--g:rgb(255 255 255/.13);--G:rgb(255 255 255/.26);background:#000}.cell.cadd{background:linear-gradient(var(--G) 1px,transparent 1px) 0 var(--t)/110px 110px,linear-gradient(90deg,var(--G) 1px,transparent 1px) var(--l) 0/110px 110px,linear-gradient(var(--g) 1px,transparent 1px) 0 var(--t)/22px 22px,linear-gradient(90deg,var(--g) 1px,transparent 1px) var(--l) 0/22px 22px,#000}
 .cell>*>img,.cell>*>.wipe,.cell .pic>img{clip-path:inset(0);transition:clip-path .6s var(--ease)}.cell.on>*>img,.cell.on>*>.wipe,.cell.on .pic>img{clip-path:inset(var(--t) var(--r) var(--b) var(--l))}
 .cell.on>*>.cap{transform:translate(var(--l),calc(-1*var(--b)));clip-path:inset(0 calc(var(--l) + var(--r)) 0 0)}.cell.on.mouse a{cursor:none}.cell a:focus-visible{outline-offset:-4px}
 .cad{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .2s}.on .cad{opacity:1}
@@ -152,7 +155,7 @@ body:has(.top:not(.up)) .bar{top:76px}
 /* แถบกรอง: คำใหญ่ฟอนต์เดียวกับหัวเรื่อง เส้นบอกระยะ .rule เลื่อนไปใต้หมวดที่เลือก (ตำแหน่งมาจาก site.js) */
 .bar{align-items:center;view-transition-name:bar}.cross .bar{view-transition-name:none}::view-transition-group(bar),::view-transition-new(bar){animation:none}::view-transition-old(bar){display:none}
 .filter{display:flex;gap:clamp(20px,2.3vw,40px)}.filter button{display:inline-flex;gap:6px;min-height:56px;align-items:center;white-space:nowrap}
-.filter span{font:400 clamp(28px,2.9vw,46px)/1.4 "Anton","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase;color:transparent;background:linear-gradient(90deg,#fff 50%,#8c8c8c 50%) 100% 0/201% 100%;-webkit-background-clip:text;background-clip:text;transition:background-position .55s cubic-bezier(.65,0,.15,1)}
+.filter span{font:400 clamp(28px,2.9vw,46px)/1.4 "Anton","Anton F","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase;color:transparent;background:linear-gradient(90deg,#fff 50%,#8c8c8c 50%) 100% 0/201% 100%;-webkit-background-clip:text;background-clip:text;transition:background-position .55s cubic-bezier(.65,0,.15,1)}
 .filter span:lang(th),.now b:lang(th){font-weight:800;font-stretch:62.5%}
 .filter small{align-self:flex-start;margin-top:9px;font-size:13px;line-height:1.4;color:var(--soft);font-variant-numeric:tabular-nums}
 .filter [aria-pressed=true] span{background-position:0 0}.filter [aria-pressed=true] small{color:#fff}
@@ -176,7 +179,7 @@ body:has(.top:not(.up)) .bar{top:76px}
 .sheet>div{text-align:right;grid-column:2;grid-row:1}.sheet figure{grid-column:1;grid-row:1;align-self:center}
 .sheet p{font-size:clamp(17px,1.3vw,21px);margin:8px 0 0 auto;max-width:22em}.sheet .from{font-size:15px;color:var(--soft)}
 .sheet img{width:auto;max-width:100%;max-height:74svh;background:#fff;padding:clamp(10px,1.6vw,28px)}
-.sheet.ph{padding:0;display:block;height:100svh;overflow:hidden}.sheet.ph img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;padding:0}
+.sheet.ph{padding:0;display:block;height:100svh;overflow:hidden}.sheet.ph img{background:none;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;padding:0}
 .sheet.ph>div{position:absolute;z-index:1;inset:auto 0 0;padding:26vh var(--pad) clamp(28px,6vh,64px);background:linear-gradient(transparent,rgb(0 0 0/.8))}.sheet.ph .from{color:#dcdcdc}
 .kinds{position:relative;background:#000;border-top:1px solid var(--line);padding:var(--sec) var(--pad) 0}.kinds .huge{text-align:right}
 .kinds ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,7vh,76px) clamp(28px,6vw,120px);margin-top:clamp(24px,5vh,56px)}
@@ -215,11 +218,13 @@ figure img{width:100%}figcaption{font-size:15px;line-height:1.6;color:#c4c4c4;pa
 .peek{position:absolute;left:var(--pad);bottom:clamp(20px,4vh,44px);width:min(27vw,400px);pointer-events:none}.peek figure{animation:rise .6s var(--ease)}.peek img{aspect-ratio:4/3;object-fit:cover}.peek figcaption{background:#000;padding:8px 0 0}
 .nogl .plan .stage{height:auto;min-height:0;padding:0 0 28px}.nogl .plan .flat{display:block;width:100%}.nogl .head3{position:static;padding:40px var(--pad) 0}.nogl .plan :is(.rooms,.lamp,.marks,.head3 p){display:none}
 
+/* รูปที่โหลดตามมาทีหลัง ค่อยๆ ขึ้น ไม่โผล่พรวด (site.js) */
+.in0{opacity:0}.in1{animation:fade .5s}
 @keyframes rise{from{opacity:0;transform:translateY(28px)}}@keyframes fade{from{opacity:0}}@keyframes drip{from{background-position:0 -20px}to{background-position:0 68px}}
 @media (max-aspect-ratio:17/20) and (min-width:761px){.ecl .shot{right:0;left:0;top:76px;transform:none;width:100%;height:56svh;aspect-ratio:auto}.huge{font-size:8vw}}
 /* จอแคบ: คำเรียงหลายแถวเห็นครบ ไม่ต้องเลื่อนข้าง  พอเลื่อนผ่าน .now ค้างบนจอให้กดกลับมาเปลี่ยนหมวด */
 @media (max-width:1100px){.bar{position:relative;top:auto!important;display:block;border-bottom:0;padding-bottom:0}.filter{flex-wrap:wrap;gap:6px 26px}.filter span{font-size:clamp(38px,7vw,60px);line-height:1.36}.filter small{margin-top:12px}.side{justify-content:space-between;margin-top:14px}
-.now{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0 var(--pad);background:#000;border-bottom:1px solid var(--line);font-size:15px;transform:translateY(-101%);visibility:hidden;transition:transform .5s var(--ease),visibility .5s}.now.on{transform:none;visibility:visible}body:has(.top:not(.up)) .now.on{transform:translateY(76px)}.now b{display:flex;gap:6px;font:400 24px/1.4 "Anton","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase}.now small{font:300 13px/1.4 "Montserrat",sans-serif;margin-top:3px}}
+.now{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:0 var(--pad);background:#000;border-bottom:1px solid var(--line);font-size:15px;transform:translateY(-101%);visibility:hidden;transition:transform .5s var(--ease),visibility .5s}.now.on{transform:none;visibility:visible}body:has(.top:not(.up)) .now.on{transform:translateY(76px)}.now b{display:flex;gap:6px;font:400 24px/1.4 "Anton","Anton F","Noto Sans Thai",Impact,sans-serif;font-synthesis:none;text-transform:uppercase}.now small{font:300 13px/1.4 "Montserrat",sans-serif;margin-top:3px}}
 @media (max-width:1000px){.sheet{grid-template-columns:minmax(0,1fr);align-content:center;gap:24px}.sheet>div,.sheet figure{grid-column:1;grid-row:auto}.sheet:not(.ph) img{max-height:48svh}}
 @media (max-width:760px){
   .top{--gap:8px}.menu{gap:11px}.seek{justify-content:center;min-width:44px}.seek span{display:none}.top .langs [aria-current]{display:none}.top .langs a{min-width:44px;color:#fff}.count{padding-top:14px}
@@ -241,7 +246,7 @@ figure img{width:100%}figcaption{font-size:15px;line-height:1.6;color:#c4c4c4;pa
 }
 /* เปลี่ยนหน้าด้วยเส้นตัด (ตัวเปิดใช้อยู่ในหัวหน้าเว็บทุกหน้า) และจัดกำแพงผลงานใหม่ตอนกรอง */
 ::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.5,0,.1,1)}
-.cross::view-transition-old(root){animation:none}.cross::view-transition-new(root){animation:cut .6s cubic-bezier(.65,0,.15,1)}
+::view-transition-old(root){animation:none}::view-transition-new(root){animation:cut .6s cubic-bezier(.65,0,.15,1)}
 @keyframes cut{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 /* จอเตี้ย (มือถือที่มีแถบเบราว์เซอร์ เปิดใน FB IG LINE หรือถือแนวนอน): บีบรายการบริการ เหลือที่ให้ตึก 3D */
 @media (max-height:700px) and (max-width:760px){.do .huge{top:70px;font-size:34px}.do .serv{bottom:14px}.do button{font-size:19px;min-height:40px;padding:0}.open>.fold>div{height:7.4em}.fold p{font-size:14px}.fold .go{min-height:40px}}

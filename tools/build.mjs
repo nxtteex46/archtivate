@@ -59,7 +59,7 @@ const SERVICES = [
 /* ---------- ชิ้นส่วน ---------- */
 const used = new Set();
 const img = (n, alt, { sizes = '100vw', eager = 0, cls = '' } = {}) => { const s = SIZE[n]; if (!s) throw Error('ไม่มีรูป ' + n); used.add(n); const big = s[0] > 900;
-  return `<img${cls && ` class="${cls}"`} src="${AS}img/${n}.webp"${big ? ` srcset="${AS}img/${n}-s.webp 900w, ${AS}img/${n}.webp ${s[0]}w" sizes="${sizes}"` : ''} width="${s[0]}" height="${s[1]}" alt="${alt}"${eager ? ' fetchpriority="high" decoding="sync"' : ' loading="lazy" decoding="async"'}>`; };
+  return `<img${cls && ` class="${cls}"`} src="${AS}img/${n}.webp"${big ? ` srcset="${AS}img/${n}-s.webp 900w, ${AS}img/${n}.webp ${s[0]}w" sizes="${sizes}"` : ''} width="${s[0]}" height="${s[1]}" alt="${alt}"${eager ? ' fetchpriority="high" decoding="sync"' : ' loading="lazy"'}>`; };
 const STROKES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/logo.json')));
 const strokes = g => STROKES.filter(s => s[0] === g).map(([, p]) => 'M' + p.map(([x, y]) => `${+(x + 606).toFixed(1)} ${+(53.5 - y).toFixed(1)}`).join('L')).join('');
 const LOGO = `<svg class="logo" viewBox="0 0 1212 107" role="img" aria-label="${NAME}" fill="none" stroke="currentColor" stroke-width="11.6" stroke-linecap="round" stroke-linejoin="round"><path d="${strokes(0)}"/><path class="g" d="${strokes(1)}"/></svg>`;
@@ -96,7 +96,7 @@ const page = (file, title, desc, body, { cur = '', cls = '', js = '', pic = 'hom
 <meta name="robots" content="noindex">
 <title>${title}</title>
 <meta name="description" content="${desc}">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#000000"><meta name="color-scheme" content="dark">
 <link rel="alternate" hreflang="en" href="${to.en}"><link rel="alternate" hreflang="th" href="${to.th}">
 <link rel="icon" href="${AS}favicon.ico" sizes="32x32">
 <link rel="icon" href="${AS}icon.svg" type="image/svg+xml">
@@ -105,7 +105,7 @@ const page = (file, title, desc, body, { cur = '', cls = '', js = '', pic = 'hom
 ${share(out, title, desc, pic)}
 <link rel="stylesheet" href="${AS}site.css">
 <script>${file === 'index.html' ? "matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.add('open')" : ''}/* Safari ต้องมีบรรทัดนี้ ไม่อย่างนั้นสคริปต์ข้างล่างวัดหน้าเว็บก่อนจัดตัวเสร็จ */</script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@200..600${th() ? '&family=Noto+Sans+Thai:wdth,wght@62.5..100,100..900' : ''}&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@200..600${th() ? '&family=Noto+Sans+Thai:wdth,wght@62.5..100,100..900' : ''}&display=block">
 <style>@view-transition{navigation:auto}</style>
 <script src="${AS}search-data.js" defer></script>
 <script src="${AS}site.js" defer></script>${[].concat(js || []).map(j => `\n<script src="${AS}${j}" defer></script>`).join('')}
@@ -244,7 +244,7 @@ page('works.html', `${_('Work')} | ${NAME}`, _('% projects, designed and drawn f
 <div class="bar"><div class="filter" role="group" aria-label="${_('Filter projects')}">${TYPES.filter(([k]) => k !== 'real').map(([k, t]) => `<button data-k="${k}" data-n="${count(k)}" data-r="${WORKS.filter(w => w[7] && (k === 'all' || w[2] === k)).length}" aria-pressed="${k === 'all'}"><span>${_(t)}</span> <small>${count(k)}</small></button>`).join('')}</div><div class="side"><button class="only" aria-pressed="false">${_('Site photos only')}</button><div class="view" role="group" aria-label="${_('View as')}"><button data-v="grid" aria-pressed="true" aria-label="${_('Images')}" title="${_('Images')}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 2.5h6v6h-6zM11.5 2.5h6v6h-6zM2.5 11.5h6v6h-6zM11.5 11.5h6v6h-6z"/></svg></button><button data-v="list" aria-pressed="false" aria-label="${_('List')}" title="${_('List')}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4.5h16M2 10h16M2 15.5h16"/></svg></button></div></div><i class="rule" aria-hidden="true"></i></div>
 <button class="now"><b><span>${_('All')}</span> <small>${count('all')}</small></b>${_('Change filter')}</button>
 <ul class="wall grid">${WORKS.map((w, i) => { const inner = `<div class="pic">${img(w[0], alt(w), { sizes: HALF, eager: i < 2 })}</div><div class="cap"><h2>${nm(w[1])}</h2><p>${meta(w)}</p><p class="did">${_(w[6])}</p></div>`;
-  return `<li id="p-${w[0]}" class="card cell" data-k="${w[2]}${w[7] ? ' real' : ''}" style="view-transition-name:w${i}">${w[9] ? `<a href="${href(w)}">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('')}</ul>
+  return `<li id="p-${w[0]}" class="card cell" data-k="${w[2]}${w[7] ? ' real' : ''}">${w[9] ? `<a href="${href(w)}">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('')}</ul>
 <p class="credit">${_('Some projects were done under % and %', [BW, OK, TN3, DCF].join(', '), DO)}</p>`, { cur: 'works', pic: 'works' });
 
 /* ---------- บริการ ---------- */

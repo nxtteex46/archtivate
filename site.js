@@ -10,10 +10,10 @@ const onSize = (box, now, fn) => { let t = 0; new ResizeObserver(() => { const w
 /* ทุกอย่างที่ขยับตามการเลื่อนหน้า */
 const top_ = document.querySelector('.top'), hero = document.querySelector('.hero:not(.plan)'), snd = document.querySelector('.sv'), scenes = $('[data-scene]'), wipes = $('.wipe');
 let last = scrollY, tick = false;
-const run = () => { tick = false; const H = innerHeight, y = scrollY;
-  if (Math.abs(y - last) > 6) { top_.classList.toggle('up', y > last && y > 160); last = y; }
+const run = () => { tick = false; const H = innerHeight, y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - H)); /* iPhone เด้งเกินขอบหน้าได้ ไม่นับ */
+  if (Math.abs(y - last) > 6) { top_.classList.toggle('up', y > last && y > 90); last = y; }
   const over3d = !!snd && y >= snd.offsetTop - H - 2 && y < snd.offsetTop + snd.offsetHeight - H; top_.classList.toggle('veil3', over3d); /* บนฉาก Soundvision แถบบนโปร่ง ไม่บังหลังคาที่ลอยขึ้น */
-  top_.classList.toggle('solid', y > 90 && !over3d && !(hero && y < hero.offsetHeight - H));
+  top_.classList.toggle('solid', y > (top_.classList.contains('solid') ? 90 : 110) && !over3d && !(hero && y < hero.offsetHeight - H));
   scenes.forEach(s => { const r = s.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) s.style.setProperty('--p', still ? '50%' : (100 - S(.12, .82, -r.top / Math.max(1, r.height - H)) * 100).toFixed(2) + '%'); });
   wipes.forEach(w => { const r = w.getBoundingClientRect(); if (r.bottom > 0 && r.top < H) w.style.setProperty('--p', still ? '50%' : (100 - S(.42, .95, (H - r.top) / (H * .55 + r.height)) * 100).toFixed(2) + '%'); }); };
 const ask = () => { if (!tick) { tick = true; requestAnimationFrame(run); } };
@@ -111,6 +111,9 @@ if (wall) {
   now.onclick = () => { scrollTo({ top: Math.max(0, top0() - 14), behavior: still ? 'instant' : 'smooth' }); tab(kind).focus({ preventScroll: true }); };
   let past = false, inWall = true; const show = () => now.classList.toggle('on', past && inWall);
   new IntersectionObserver(([e]) => { past = !e.isIntersecting && e.boundingClientRect.bottom <= 0; show(); }).observe(bar); new IntersectionObserver(([e]) => { inWall = e.isIntersecting; show(); }, { rootMargin: '0px 0px -40% 0px' }).observe(wall);
+  /* โหลดรูปแถวแรกของทุกหมวดไว้ก่อน กดกรองแล้วรูปขึ้นเลย ไม่ดับดำ */
+  const warm = () => { if (navigator.connection?.saveData) return; const n = innerWidth < 761 ? 2 : 4, C = $('.card'), pick = k => C.filter(c => c.dataset.k.split(' ').includes(k)).slice(0, n); new Set([...$('button', f).map(b => b.dataset.k), 'real'].flatMap(pick)).forEach(c => { const i = c.querySelector('img'); i.loading = 'eager'; i.decode?.().catch(() => {}); }); };
+  document.readyState === 'complete' ? setTimeout(warm, 500) : addEventListener('load', () => setTimeout(warm, 500), { once: true });
   line(); new ResizeObserver(line).observe(f); document.fonts.ready.then(() => { line(); requestAnimationFrame(() => rule.classList.add('on')); });
   vw.onclick = e => { const b = e.target.closest('button'); if (b) move(() => { press(vw, b); wall.classList.toggle('list', b.dataset.v === 'list'); home(); }); };
   /* ลิงก์มาที่หมวด หรือมาที่งานเดียว (จากการค้นหา) */
@@ -128,13 +131,17 @@ if (/Android/i.test(navigator.userAgent) && /FBA[NV]|Instagram|\bLine\/|; wv\)/i
   const off = () => { cur?.classList.remove('on', 'mouse', 'down'); cur = null; };
   const at = () => { const r = cur.getBoundingClientRect(), x = mx - r.left, y = my - r.top; if (x < 0 || y < 0 || x >= r.width || y >= r.height) return off(); const t = cur.tip, s = (k, v) => cur.style.setProperty(k, v + 'px'); s('--x', Math.round(x)); s('--y', Math.round(y)); s('--tx', Math.round(x + 18 + t.offsetWidth > r.width - 6 ? x - 18 - t.offsetWidth : x + 18)); s('--ty', Math.round(y + 18 + t.offsetHeight > r.height - 6 ? y - 18 - t.offsetHeight : y + 18)); };
   const open = (c, mouse) => { if (cur !== c) off(); if (c.parentNode.classList.contains('list')) return; cur = c;
-    if (!c.tip) { c.firstElementChild.insertAdjacentHTML('beforeend', `<span class="cad" aria-hidden="true"><i class="h"></i><i class="v"></i><b></b></span><span class="tip" aria-hidden="true">${TH ? 'ดูงาน' : 'View'}</span>`); c.tip = c.querySelector('.tip'); void c.offsetWidth; }
+    if (!c.tip) { c.firstElementChild.insertAdjacentHTML('beforeend', `<span class="cad" aria-hidden="true"><i class="h"></i><i class="v"></i><b></b></span><span class="tip" aria-hidden="true">${TH ? 'ดูงาน' : 'View'}</span>`); c.tip = c.querySelector('.tip'); c.classList.add('cadd'); void c.offsetWidth; }
     const M = c.clientWidth < 480 ? 33 : 44, fit = (n, a, b) => { const s = (n - M * 2) % G, p = M + Math.floor(s / 2); c.style.setProperty(a, p + 'px'); c.style.setProperty(b, M + s - Math.floor(s / 2) + 'px'); }; fit(c.clientWidth, '--l', '--r'); fit(c.clientHeight, '--t', '--b');
     c.classList.add('on'); c.classList.toggle('mouse', mouse); };
   $('.cell').forEach(c => { const a = c.querySelector('a'), go = e => { if (e.pointerType === 'touch') return; mx = e.clientX; my = e.clientY; if (cur !== c || !c.classList.contains('mouse')) open(c, true); if (cur) at(); };
     c.addEventListener('pointerenter', go); c.addEventListener('pointermove', go); c.addEventListener('pointerleave', () => cur === c && off()); c.addEventListener('pointerdown', e => e.pointerType !== 'touch' && c.classList.add('down')); c.addEventListener('pointerup', () => c.classList.remove('down'));
     a?.addEventListener('focus', () => a.matches(':focus-visible') && open(c, false)); a?.addEventListener('blur', () => cur === c && !c.classList.contains('mouse') && off()); });
   addEventListener('scroll', () => cur?.classList.contains('mouse') && at(), { passive: true }); addEventListener('pagehide', off); }
-/* เปลี่ยนหน้าใช้เส้นตัด ไม่ให้ชนกับท่ากรองผลงาน */
-addEventListener('pageswap', () => { document.documentElement.classList.add('cross'); $('.card').forEach(c => c.style.viewTransitionName = 'none'); });
-addEventListener('pagereveal', e => { if (!e.viewTransition) return; document.documentElement.classList.add('cross'); const c = $('.card'), n = c.map(x => x.style.viewTransitionName); c.forEach(x => x.style.viewTransitionName = 'none'); e.viewTransition.finished.finally(() => { document.documentElement.classList.remove('cross'); c.forEach((x, i) => x.style.viewTransitionName = n[i]); }); });
+/* รูปที่ยังโหลดไม่เสร็จ ให้ค่อยๆ ขึ้นตอนพร้อม */
+if (!still) $('main img[loading=lazy]').forEach(i => { if (i.complete) return; const o = { once: true }; i.classList.add('in0'); i.addEventListener('load', () => { i.classList.replace('in0', 'in1'); setTimeout(() => i.classList.remove('in1'), 600); }, o); i.addEventListener('error', () => i.classList.remove('in0'), o); });
+/* เปลี่ยนหน้าใช้เส้นตัด  ย้อนกลับหรือปัดกลับ เปลี่ยนทันที ไม่ให้ชนกับท่าของเบราว์เซอร์ */
+const back = a => a?.navigationType === 'traverse';
+addEventListener('pageswap', e => { const v = e.viewTransition; if (v) { [v.ready, v.finished].forEach(p => p.catch(() => {})); if (back(e.activation)) v.skipTransition(); } root.classList.add('cross'); });
+addEventListener('pagereveal', e => { const v = e.viewTransition; if (!v) return; if (back(window.navigation?.activation)) v.skipTransition(); [v.ready, v.finished].forEach(p => p.catch(() => {})); root.classList.add('cross'); v.finished.finally(() => root.classList.remove('cross')).catch(() => {}); });
+addEventListener('pageshow', e => e.persisted && root.classList.remove('cross'));
