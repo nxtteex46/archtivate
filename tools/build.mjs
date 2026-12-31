@@ -80,7 +80,10 @@ const tags = t => `<ul class="tags">${t.filter(Boolean).map(x => `<li>${_(x)}</l
 /* รูปในเมนู เรียงตามรายการ: Home Work Services Contact */
 const MENU = ['th-wait', 'sv-photo', 'ecl-render', 'kri-living'];
 const QUICK = ['Facades', 'Interiors', 'Prefab', 'Buildings', 'Cafe'];
-const page = (file, title, desc, body, { cur = '', cls = '', js = '' } = {}) => { const out = (th() ? 'th/' : '') + file, deep = p => '../'.repeat(p.split('/').length - 1), up = deep(file); AS = deep(out);
+/* ภาพและข้อความตอนแชร์ใน Facebook, Instagram, LINE  ต้องเป็นที่อยู่เต็มของเว็บจริง เปลี่ยนโดเมนแล้วแก้ SITE บรรทัดเดียว */
+const SITE = 'https://nxtteex46.github.io/archtivate/', SHARED = new Set();
+const share = (out, title, desc, pic) => { SHARED.add(pic); const m = (p, v) => `<meta property="og:${p}" content="${v.replace(/<[^>]+>/g, '').replace(/"/g, '&quot;')}">`; return [m('type', 'website'), m('site_name', NAME), m('title', title), m('description', desc), m('url', SITE + out.replace(/index\.html$/, '')), m('image', `${SITE}img/share/${pic}.jpg`), m('image:width', '1200'), m('image:height', '630'), m('image:type', 'image/jpeg'), m('image:alt', title), m('locale', th() ? 'th_TH' : 'en_US'), '<meta name="twitter:card" content="summary_large_image">'].join('\n'); };
+const page = (file, title, desc, body, { cur = '', cls = '', js = '', pic = 'home' } = {}) => { const out = (th() ? 'th/' : '') + file, deep = p => '../'.repeat(p.split('/').length - 1), up = deep(file); AS = deep(out);
   const nav = (h, t, k) => `<a href="${up}${h}"${cur === k ? ' aria-current="page"' : ''}>${t}</a>`, to = { en: AS + file, th: th() ? up + file : `${up}th/${file}` };
   const langs = (a, b) => `<div class="langs" role="group" aria-label="${_('Language')}">${[['en', a, 'English'], ['th', b, 'ไทย']].map(([l, t, full]) => `<a href="${to[l]}" lang="${l}" hreflang="${l}"${t === full ? '' : ` aria-label="${full}"`}${l === LANG ? ' aria-current="true"' : ''}>${t}</a>`).join('')}</div>`;
   const bar = `<i class="cut" aria-hidden="true"></i><div class="bar1"><button class="close"><i aria-hidden="true"></i>${_('Close')}</button>${LOGO}</div>`;
@@ -99,9 +102,11 @@ const page = (file, title, desc, body, { cur = '', cls = '', js = '' } = {}) => 
 <link rel="icon" href="${AS}icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${AS}apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+${share(out, title, desc, pic)}
+<link rel="stylesheet" href="${AS}site.css">
+<script>${file === 'index.html' ? "matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.add('open')" : ''}/* Safari ต้องมีบรรทัดนี้ ไม่อย่างนั้นสคริปต์ข้างล่างวัดหน้าเว็บก่อนจัดตัวเสร็จ */</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@200..600${th() ? '&family=Noto+Sans+Thai:wdth,wght@62.5..100,100..900' : ''}&display=swap">
 <style>@view-transition{navigation:auto}</style>
-<link rel="stylesheet" href="${AS}site.css">
 <script src="${AS}search-data.js" defer></script>
 <script src="${AS}site.js" defer></script>${[].concat(js || []).map(j => `\n<script src="${AS}${j}" defer></script>`).join('')}
 </head>
@@ -240,13 +245,13 @@ page('works.html', `${_('Work')} | ${NAME}`, _('% projects, designed and drawn f
 <button class="now"><b><span>${_('All')}</span> <small>${count('all')}</small></b>${_('Change filter')}</button>
 <ul class="wall grid">${WORKS.map((w, i) => { const inner = `<div class="pic">${img(w[0], alt(w), { sizes: HALF, eager: i < 2 })}</div><div class="cap"><h2>${nm(w[1])}</h2><p>${meta(w)}</p><p class="did">${_(w[6])}</p></div>`;
   return `<li id="p-${w[0]}" class="card cell" data-k="${w[2]}${w[7] ? ' real' : ''}" style="view-transition-name:w${i}">${w[9] ? `<a href="${href(w)}">${inner}</a>` : `<div>${inner}</div>`}</li>`; }).join('')}</ul>
-<p class="credit">${_('Some projects were done under % and %', [BW, OK, TN3, DCF].join(', '), DO)}</p>`, { cur: 'works' });
+<p class="credit">${_('Some projects were done under % and %', [BW, OK, TN3, DCF].join(', '), DO)}</p>`, { cur: 'works', pic: 'works' });
 
 /* ---------- บริการ ---------- */
 page('services.html', `${_('Services')} | ${NAME}`, _('3D images, plans, material boards, detail and exploded drawings for facades, interiors and prefab buildings'), () => `
 <div class="head"><h1 class="huge">${_('Services')}</h1><p>${_('Everything from the first image to the drawings the builders use on site')}</p></div>
 <section class="stack" aria-label="${_('What you get in one project')}">${GET.map(([t, d, n, w], i) => `<article id="get-${i + 1}" class="sheet${i % 2 ? ' dk' : ''}${n === 'sunlight' ? ' ph' : ''}"><div><h2 class="huge">${_(t)}</h2><p>${_(d)}</p><p class="from">${_('From %', w)}</p></div><figure>${img(n, _('% from %', _(t), w), { sizes: '(max-width:760px) 100vw, 60vw' })}</figure></article>`).join('')}</section>
-<section class="kinds"><h2 class="huge">${_('Project types')}</h2><ul>${SERVICES.map(([k, t, d]) => `<li><a href="works.html#${k}"><h3 class="mid">${_(t)}</h3><p>${_(d)}</p><span class="go">${_('View % projects', count(k))}</span></a></li>`).join('')}</ul></section>`, { cur: 'services' });
+<section class="kinds"><h2 class="huge">${_('Project types')}</h2><ul>${SERVICES.map(([k, t, d]) => `<li><a href="works.html#${k}"><h3 class="mid">${_(t)}</h3><p>${_(d)}</p><span class="go">${_('View % projects', count(k))}</span></a></li>`).join('')}</ul></section>`, { cur: 'services', pic: 'services' });
 
 /* ---------- หน้างาน ---------- */
 const row = up => r => { if (r[0] === 'say') return `<div class="note"${r[3] ? ` id="${r[3]}"` : ''}><h2 class="mid">${_(r[1])}</h2><p>${_(r[2])}</p></div>`;
@@ -273,7 +278,7 @@ ${c.steel ? steel(up) : `<section class="cover ${c.pair ? c.full ? 'whole pairs'
 <section class="brief"><dl>${facts.map(([k, v]) => `<div><dt>${_(k)}</dt><dd>${k === 'Credit' ? v : _(v)}</dd></div>`).join('')}</dl><p class="lead">${_(c.lead)}</p></section>
 ${c.plan ? plan(up) : ''}
 <div class="rows">${c.rows.map(row(up)).join('\n')}</div>
-<a class="next" href="${nx.f}.html">${img(np, '')}<div class="cap"><span>${_('Next project')}</span><b class="giant"${en(nm(nx.t))}>${nm(nx.t)}</b></div></a>`, { cur: 'works', cls: 'case', js: c.steel ? 'hero.js' : c.plan ? 'thaksin.js' : '' }); });
+<a class="next" href="${nx.f}.html">${img(np, '')}<div class="cap"><span>${_('Next project')}</span><b class="giant"${en(nm(nx.t))}>${nm(nx.t)}</b></div></a>`, { cur: 'works', cls: 'case', pic: c.main ? c.main[0] : PAIR[c.pair].real[0], js: c.steel ? 'hero.js' : c.plan ? 'thaksin.js' : '' }); });
 
 };
 for (LANG of ['en', 'th']) build();
@@ -301,3 +306,4 @@ if (lost().length) console.log('ชื่อใน SPOKEN ที่ไม่ต�
 ['th-wait-t', 'sv-photo-t'].forEach(n => used.add(n)); const src = path.join(ROOT, '../site/img'), out = path.join(ROOT, 'img'); fs.mkdirSync(out, { recursive: true }); let kb = 0;
 used.forEach(n => [n, n + '-s'].forEach(f => { const a = path.join(src, f + '.webp'), b = path.join(out, f + '.webp'); if (!fs.existsSync(b) && fs.existsSync(a) && (f === n || SIZE[n][0] > 900)) fs.copyFileSync(a, b); if (fs.existsSync(b)) kb += fs.statSync(b).size / 1024; }));
 console.log('หน้า', 3 + CASES.length, 'x 2 ภาษา  ค้นหาได้', FIND.length, 'รายการ  งาน', WORKS.length, 'รูป', used.size, Math.round(kb) + ' KB', TYPES.map(([k]) => k + count(k)).join(' '));
+{ const no = [...SHARED].filter(n => !fs.existsSync(path.join(ROOT, 'img/share', n + '.jpg'))); fs.writeFileSync(path.join(ROOT, 'tools/share.json'), JSON.stringify([...SHARED].sort())); if (no.length) console.log('ยังไม่มีภาพตอนแชร์ ให้รัน python3 -I tools/share.py:', no.join(' ')); }

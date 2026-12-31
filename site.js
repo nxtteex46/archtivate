@@ -2,6 +2,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = (q, e 
 if (still) document.documentElement.classList.add('still');
 const S = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
+/* ฉาก 3D ยาวหลายจอ ถ้าต้องหดเหลือรูปเดียวระหว่างที่คนดูอยู่ ให้หน้าค้างที่เดิม ไม่กระโดด */
+const keepAt = (box, fn) => { const e = document.documentElement, a = box.getBoundingClientRect(); e.style.overflowAnchor = 'none'; fn(); const b = box.getBoundingClientRect(), d = a.bottom <= innerHeight * .4 ? b.bottom - a.bottom : a.top < 0 ? b.top : 0; if (Math.abs(d) > 1) scrollBy({ top: d, behavior: 'instant' }); setTimeout(() => e.style.overflowAnchor = '', 300); };
+/* วัดจอใหม่ทุกครั้งที่ฉากเปลี่ยนขนาด  แถบเบราว์เซอร์มือถือยืดหดเล็กน้อย รอให้นิ่งก่อน */
+const onSize = (box, now, fn) => { let t = 0; new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight, [W, H] = now(); if (!w || !h || (w === W && h === H)) return; clearTimeout(t); if (w !== W || w > 800 || Math.abs(h - H) > 120) fn(); else t = setTimeout(fn, 160); }).observe(box); };
+
 /* ทุกอย่างที่ขยับตามการเลื่อนหน้า */
 const top_ = document.querySelector('.top'), hero = document.querySelector('.hero:not(.plan)'), snd = document.querySelector('.sv'), scenes = $('[data-scene]'), wipes = $('.wipe');
 let last = scrollY, tick = false;
@@ -18,7 +23,9 @@ addEventListener('scroll', ask, { passive: true }); addEventListener('resize', a
 const root = document.documentElement, UP = root.dataset.up, AS = root.dataset.as, TH = root.lang === 'th', wide = () => innerWidth >= 900;
 const menu = document.querySelector('.sheetmenu.main'), find = document.querySelector('.sheetmenu.find');
 const done = m => { clearTimeout(m.t); m.classList.remove('out'); m.close(); }, shut = m => { if (!m.open || m.classList.contains('out')) return; if (still) return done(m); m.classList.add('out'); m.t = setTimeout(done, 520, m); };
-const open_ = m => { [menu, find].forEach(x => x.open && done(x)); root.classList.add('held'); m.showModal(); };
+/* แตะเปิดแผ่น: iPhone จะวาดกรอบโฟกัสหนาที่ปุ่มปิด ย้ายโฟกัสไปที่ตัวแผ่นแทน  เปิดด้วยคีย์บอร์ดยังเห็นกรอบเหมือนเดิม */
+let keys = false; addEventListener('keydown', () => keys = true, true); addEventListener('pointerdown', () => keys = false, true);
+const open_ = m => { [menu, find].forEach(x => x.open && done(x)); root.classList.add('held'); m.showModal(); if (!keys) { m.tabIndex = -1; m.focus({ preventScroll: true }); } };
 [menu, find].forEach(m => { m.querySelector('.close').onclick = () => shut(m); m.addEventListener('cancel', e => { e.preventDefault(); shut(m); }); m.addEventListener('close', () => root.classList.toggle('held', menu.open || find.open)); });
 /* รูปในแผ่น: รูปใหม่กวาดทับรูปเดิม */
 const over = (box, im, ease = !still) => { if (box.lastElementChild === im) return; box.append(im); if (ease) im.animate({ clipPath: ['inset(0 100% 0 0)', 'inset(0)'], scale: [1.08, 1] }, { duration: 750, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
@@ -40,7 +47,10 @@ const seek = q => { const T = plain(q).split(' ').filter(Boolean); if (!T.length
   return { list: by(DATA.map(f => ({ ...f, r: T.reduce((n, t) => { const e = t.length < 4 ? (f.all.includes(t) ? 0 : 99) : Math.min(off(t, f.name.join(' ')), off(t, f.all) + .5); return n + (e > (t.length < 8 ? 1.5 : 2.5) ? 99 : e); }, 0) })).filter(f => f.r < 50)), near: true }; };
 const input = find.querySelector('input'), hits = find.querySelector('.hits'), count = find.querySelector('.count'), info = find.querySelector('.info'), mir = find.querySelector('.mir'), quick = $('.quick button', find);
 const link = f => f.u[0] === '#' ? f.u : UP + f.u;
-const mark = (el, s, q) => { el.replaceChildren(); const t = q.trim(), i = t ? s.toLowerCase().indexOf(t.toLowerCase()) : -1; if (i < 0) return el.append(s); const m = document.createElement('mark'); m.textContent = s.slice(i, i + t.length); el.append(s.slice(0, i), m, s.slice(i + t.length)); };
+/* ขีดใต้คำที่ค้น  คำว่าโรงพยาบาลห้ามตัดกลางคำ (iPhone ตัดเป็น โรง กับ พยาบาล) */
+const mark = (el, s, q) => { el.replaceChildren(); const t = q.trim(), a = t ? s.toLowerCase().indexOf(t.toLowerCase()) : -1, z = a < 0 ? -1 : a + t.length; let n = 0;
+  for (const w of s.split(/(โรงพยาบาล)/)) { if (!w) continue; const box = w === 'โรงพยาบาล' ? el.appendChild(document.createElement('bdi')) : el, x = Math.max(0, Math.min(w.length, a - n)), y = Math.max(0, Math.min(w.length, z - n)); if (box !== el) box.className = 'nw';
+    if (y > x) { const m = document.createElement('mark'); m.textContent = w.slice(x, y); box.append(w.slice(0, x), m, w.slice(y)); } else box.append(w); n += w.length; } };
 /* แผ่นรูปหนึ่งใบต่อหนึ่งรายการ สร้างครั้งเดียวตอนเปิดครั้งแรก แล้วย้ายที่ไปมา */
 const tile = f => { if (f.li) return f; const li = f.li = document.createElement('li'), a = f.a = document.createElement('a'), im = f.im = new Image(), tx = document.createElement('div'); f.b = document.createElement('b'); f.s_ = document.createElement('span'); tx.className = 'nm'; a.href = link(f); im.alt = ''; im.decoding = 'async'; im.sizes = '180px'; im.srcset = `${AS}img/thumb/${f.i}.webp 420w, ${AS}img/${f.i}${f.s ? '-s' : ''}.webp 900w`; tx.append(f.b, f.s_); a.append(im, tx); li.append(a);
   a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') choose(rowsF.indexOf(f)); }); a.addEventListener('focus', () => choose(rowsF.indexOf(f))); a.addEventListener('click', () => { if (a.pathname === location.pathname) shut(find); }); return f; };
@@ -61,6 +71,7 @@ const list = first => { const q = input.value, { list: L, near } = seek(q), d = 
   quick.forEach(b => b.setAttribute('aria-pressed', b.textContent === q.trim())); rule_(); choose(none_ ? -1 : 0); };
 const ask_ = () => { if (find.open) return; input.value = ''; open_(find); list(true); input.focus(); };
 document.querySelector('.seek').onclick = ask_; input.addEventListener('input', () => list()); addEventListener('resize', () => { if (find.open) { fit(rowsF.length); rule_(); } }); document.fonts.ready.then(() => find.open && rule_()); quick.forEach(b => b.onclick = () => { input.value = b.textContent === input.value.trim() ? '' : b.textContent; list(); if (wide()) input.focus(); });
+/* เลื่อนดูรูปแล้วเก็บแป้นพิมพ์ จะได้เห็นผลเต็มจอ */ hits.addEventListener('touchmove', () => { if (document.activeElement === input) input.blur(); }, { passive: true });
 find.querySelector('form').onsubmit = e => { e.preventDefault(); if (!none_) rowsF[Math.max(0, at_)]?.a.click(); };
 /* ลูกศรขึ้นลงเดินตามแถวรูป  ซ้ายขวาใช้ได้เมื่อช่องพิมพ์ว่าง หรือเมื่ออยู่ที่รูปแล้ว */
 find.addEventListener('keydown', e => { const side = e.target !== input || !input.value, d = { ArrowDown: cols, ArrowUp: -cols, ArrowRight: side && 1, ArrowLeft: side && -1 }[e.key]; if (!d || none_ || !rowsF.length || quick.includes(e.target)) return; e.preventDefault(); const i = at_ + d; if (i < 0 || (i >= rowsF.length && Math.floor(at_ / cols) === Math.floor((rowsF.length - 1) / cols))) return; const k = Math.min(i, rowsF.length - 1); choose(k); if (e.target !== input) rowsF[k].a.focus(); rowsF[k].a.scrollIntoView({ block: 'nearest' }); });
@@ -107,7 +118,11 @@ if (wall) {
   come(); addEventListener('hashchange', come);
   wall.addEventListener('pointermove', e => { if (!wall.classList.contains('list')) return; const c = e.target.closest('.card'); if (!c) return; const p = c.querySelector('.pic'); p.style.setProperty('--mx', Math.min(e.clientX + 28, innerWidth - p.offsetWidth - 20) + 'px'); p.style.setProperty('--my', Math.max(10, Math.min(e.clientY - p.offsetHeight / 2, innerHeight - p.offsetHeight - 10)) + 'px'); });
 }
-$('[data-copy]').forEach(b => b.onclick = async () => { const t = b.textContent; try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; } catch { b.textContent = b.dataset.copy; } setTimeout(() => b.textContent = t, 1800); });
+/* เบราว์เซอร์ในแอปบางตัวไม่ให้ใช้คลิปบอร์ดแบบใหม่ ใช้แบบเก่าแทน */
+const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const i = document.createElement('textarea'); i.value = s; i.readOnly = true; i.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.append(i); i.select(); i.setSelectionRange(0, s.length); let ok = false; try { ok = document.execCommand('copy'); } catch {} i.remove(); return ok; } };
+$('[data-copy]').forEach(b => { const t = b.textContent; let w = 0; b.onclick = async () => { b.textContent = await copy(b.dataset.copy) ? b.dataset.done : b.dataset.copy; clearTimeout(w); w = setTimeout(() => b.textContent = t, 1800); }; });
+/* Android ในแอป Facebook, Instagram, LINE เปิดลิงก์อีเมลอาจเจอหน้าผิดพลาด ให้คัดลอกอีเมลแทน */
+if (/Android/i.test(navigator.userAgent) && /FBA[NV]|Instagram|\bLine\/|; wv\)/i.test(navigator.userAgent)) $('a[href^="mailto:"]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); document.querySelector('[data-copy]').click(); }));
 /* ชี้การ์ดผลงาน: ใส่กรอบเขียนแบบ และเปลี่ยนเมาส์เป็นเส้นกากบาท  ขอบกรอบลงเส้นตาราง 22px พอดีเสมอ */
 { const G = 22; let cur = null, mx = 0, my = 0;
   const off = () => { cur?.classList.remove('on', 'mouse', 'down'); cur = null; };

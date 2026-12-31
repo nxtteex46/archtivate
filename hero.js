@@ -149,10 +149,10 @@ const draw = now => {
   box.querySelectorAll('[data-in]').forEach(n => { const [a, b, g, h] = n.dataset.in.split(' ').map(Number), v = (a < 0 ? 1 : S(a, b, p)) * (h > 1 ? 1 : 1 - S(g, h, p)); n.style.opacity = v; n.style.visibility = v < .01 ? 'hidden' : 'visible'; n.style.transform = `translateY(${((1 - (a < 0 ? 1 : S(a, b, p))) * 40 - (h > 1 ? 0 : S(g, h, p)) * 40).toFixed(1)}px)`; });
 };
 let raf = 0, last = 0; const loop = now => { raf = 0; if (!seen) return; if (document.documentElement.classList.contains('held')) { last = now; raf = requestAnimationFrame(loop); return; } const t = progress(); cur = cur < 0 || still ? t : cur + (t - cur) * (1 - Math.exp(-Math.min(.1, (now - last) / 1000) * 9)); last = now; if (Math.abs(t - cur) < .0004) cur = t; px += (mx - px) * .05; py += (my - py) * .05; draw(now); raf = requestAnimationFrame(loop); };
-addEventListener('resize', size); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
+onSize(stage, () => [W, H], size); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 size(); (shot.complete ? Promise.resolve() : new Promise(r => { shot.onload = shot.onerror = r; })).then(size);
 if (progress() > FROM + .02) t0 = -1e5; else t0 = performance.now() + 120;
 new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen && !raf) raf = requestAnimationFrame(loop); }).observe(box);
 document.documentElement.classList.add('gl');
-cv.addEventListener('webglcontextlost', () => { seen = false; document.documentElement.classList.add('nogl'); });
+cv.addEventListener('webglcontextlost', () => { seen = false; cancelAnimationFrame(raf); raf = 1; keepAt(box, () => { box.querySelectorAll('[data-in]').forEach(n => n.removeAttribute('style')); marks.forEach(m => m.style.opacity = 0); document.documentElement.classList.add('nogl'); }); });
 })();

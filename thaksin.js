@@ -6,7 +6,7 @@ const box = document.querySelector('.hero.th'); if (!box) return;
 const cv = box.querySelector('canvas'), stage = box.querySelector('.stage'), angs = [...box.querySelectorAll('.ang')], picks = [...box.querySelectorAll('.angles button')], root = document.documentElement, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }), hdr = gl && gl.getExtension('EXT_color_buffer_float');
 /* เครื่องที่เปิด 3D ไม่ได้: โชว์รูปจริง กดเลือกมุมได้เหมือนกัน */
-const flat = () => { root.classList.remove('open'); root.classList.add('nogl'); const show = n => { angs.forEach((e, i) => { e.removeAttribute('style'); e.classList.toggle('now', i === n); }); picks.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }; picks.forEach((b, i) => b.onclick = () => show(i)); show(2); };
+const flat = () => { root.classList.remove('open'); root.classList.add('nogl'); const show = n => { angs.forEach((e, i) => { e.removeAttribute('style'); e.classList.toggle('pick', i === n); }); picks.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); }; picks.forEach((b, i) => b.onclick = () => show(i)); show(2); };
 if (!gl || !hdr) { flat(); return; }
 const PLAN = box.dataset.mode === 'plan';
 const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }), here = document.currentScript.src.replace(/[^/]*$/, '');
@@ -292,12 +292,14 @@ const loop = now => { raf = 0; if (!seen || !ready) return; /* เมนูห�
   if (PLAN) { const a = still ? 1 : 1 - Math.exp(-Math.min(.1, dt / 1000) * 4); for (const i in v) v[i] += (g[i] - v[i]) * a; if (!still && !box.classList.contains('drag') && !room0) g.yaw += .00035; }
   draw(now); if (!still) raf = requestAnimationFrame(loop); };
 const wake = () => { if (seen && ready && !raf) raf = requestAnimationFrame(loop); };
-let sw = 0, sh = 0; addEventListener('resize', () => { if (innerWidth !== sw || Math.abs(innerHeight - sh) > 120 || innerWidth > 800) { sw = innerWidth; sh = innerHeight; size(); if (PLAN) aim(room0); wake(); } });
+onSize(stage, () => [W, H], () => { size(); if (PLAN && ready) aim(room0); wake(); });
 /* ชี้ปุ่ม ลิงก์ หรือเมนูอยู่ กากบาทจางไป ไม่พาดทับตัวหนังสือ */
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { over = !!e.target.closest?.('a,button,dialog'); if (over) return; mouse = true; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-root.classList.add('gl'); sw = innerWidth; sh = innerHeight; size();
-prep().then(() => { aim(null); t0 = !PLAN && progress() > .02 ? -1e5 : performance.now() + 60; box.classList.add('ready'); wake(); }).catch(e => { console.error(e); flat(); });
+root.classList.add('gl'); size();
+/* 3D หลุดกลางทาง (เครื่องความจำน้อย หรือสลับแอป): กลับไปใช้รูปจริง */
+const gone = () => { if (root.classList.contains('nogl')) return; seen = ready = false; keepAt(box, () => { says.forEach(([n]) => n.removeAttribute('style')); labs.forEach(([m]) => m.style.opacity = 0); flat(); }); };
+prep().then(() => { aim(null); t0 = !PLAN && progress() > .02 ? -1e5 : performance.now() + 60; box.classList.add('ready'); wake(); }).catch(e => { console.error(e); gone(); });
 new IntersectionObserver(e => { const was = seen; seen = e[e.length - 1].isIntersecting; if (!seen) root.classList.remove('open'); if (PLAN && seen && !box.dataset.in) { box.dataset.in = 1; t0 = performance.now() + 200; } wake(); }, { threshold: PLAN ? .25 : 0 }).observe(box);
-cv.addEventListener('webglcontextlost', () => { seen = false; flat(); });
+cv.addEventListener('webglcontextlost', gone);
 window.__th = { draw, get cur() { return cur; }, get scale() { return scale; } };
 })();
