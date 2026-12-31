@@ -7,6 +7,13 @@ const keepAt = (box, fn) => { const e = document.documentElement, a = box.getBou
 /* วัดจอใหม่ทุกครั้งที่ฉากเปลี่ยนขนาด  แถบเบราว์เซอร์มือถือยืดหดเล็กน้อย รอให้นิ่งก่อน */
 const onSize = (box, now, fn) => { let t = 0; new ResizeObserver(() => { const w = box.clientWidth, h = box.clientHeight, [W, H] = now(); if (!w || !h || (w === W && h === H)) return; clearTimeout(t); if (w !== W || w > 800 || Math.abs(h - H) > 120) fn(); else t = setTimeout(fn, 160); }).observe(box); };
 
+/* แตกไฟล์โมเดลและรูปแสงนอกเธรดหลัก แล้วส่งเข้าการ์ดจอทีละขั้น หน้าไม่สะดุดถ้ากำลังเลื่อนอยู่ */
+const beat = () => new Promise(r => { const t = setTimeout(r, 120); requestAnimationFrame(() => { clearTimeout(t); setTimeout(r); }); });
+const blob64 = async (s, type) => { try { return await (await fetch(`data:${type};base64,${s}`)).blob(); } catch { return new Blob([Uint8Array.from(atob(s), c => c.charCodeAt(0))], { type }); } };
+const bytes64 = async s => new Uint8Array(await (await blob64(s, 'application/octet-stream')).arrayBuffer());
+const light = async (s, cap = 1e5) => { const o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; try { const b = await blob64(s, 'image/webp'), m = await createImageBitmap(b, o); if (m.width <= cap) return m; m.close(); /* ย่อจากไฟล์ ไม่ย่อจากรูปที่แตกแล้ว อย่างหลังทำบนเธรดหลัก */ const n = await createImageBitmap(b, { ...o, resizeWidth: cap, resizeHeight: cap, resizeQuality: 'medium' }); if (n.width === cap) return n; } catch {}
+  const im = new Image; im.src = 'data:image/webp;base64,' + s; await im.decode(); if (im.width <= cap) return im; const c = document.createElement('canvas'); c.width = c.height = cap; c.getContext('2d').drawImage(im, 0, 0, cap, cap); return c; };
+
 /* ทุกอย่างที่ขยับตามการเลื่อนหน้า */
 const top_ = document.querySelector('.top'), hero = document.querySelector('.hero:not(.plan)'), snd = document.querySelector('.sv'), scenes = $('[data-scene]'), wipes = $('.wipe');
 let last = scrollY, tick = false;

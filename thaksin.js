@@ -179,7 +179,7 @@ const size = () => { W = stage.clientWidth; H = stage.clientHeight; if (!W || !H
   const ks = KEYS[tall ? 'tall' : 'wide'](); if (!tall) { const q = Math.log(Math.min(1, W / H / 1.5)); ks.forEach((x, i) => { if (i < 3) x[1][6] += q; }); } path = pchip([[0, logo], [.115, logo], ...ks, [TIME[0][0], ends[0]], [TIME[0][3] - .01, ends[0]], [TIME[1][0], ends[1]], [TIME[1][3] - .01, ends[1]], [1.35, [3.06, .475, 2.62, -5.30, -.10, 0, (ends[1][6] + ends[2][6]) / 2, (ends[1][7] + ends[2][7]) / 2, (ends[1][8] + ends[2][8]) / 2]], [TIME[2][0], ends[2]], [END, ends[2]]]); };
 
 /* ---------- เตรียมข้อมูล ---------- */
-const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), pic = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/webp;base64,' + s; });
+const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), pic = s => light(s);
 let PS, shad, PA, PT, PM, PG, PB, PL, PC, tubes, model, N = 0, room;
 const CAP = 6, SEG = 7, RING = 4 * SEG, ix = [];
 const prep = async () => { await load(here + 'thaksin-data.js'); const D = window.THAKSIN, [day, night] = await Promise.all([pic(D.day), pic(D.night)]);
@@ -231,6 +231,13 @@ let pen = [0, 2.43], snapped = 0, busy = 0, over = false, mouse = false, mx = 0,
 const progress = () => { if (box.dataset.p) return +box.dataset.p; const r = box.getBoundingClientRect(), m = r.height - H; return m > 4 ? Math.max(0, Math.min(1, -r.top / m)) * END : still ? .42 : 0; };
 /* ไฟติดถึงตำแหน่ง x ไหนแล้ว ประตูอยู่ x 8.4 */
 const lampAt = pchip([[.435, [8.8]], [.475, [5.7]], [.52, [4.5]], [.57, [3.3]], [.645, [-1.4]]]);
+/* รูปจริง ปุ่มมุม และข้อความตามการเลื่อน ไม่ต้องใช้ 3D จึงเดินได้ตั้งแต่ 3D ยังโหลดไม่เสร็จ */
+const page = p => {
+  let show = 0; angs.forEach((e, i) => { const [a, b, g, h] = TIME[i], c = S(a + .005, b, p), o = g > 8 ? 1 : 1 - S(g, h, p); show = Math.max(show, c * o); e.style.setProperty('--c', (c * 100).toFixed(2) + '%'); e.style.opacity = o; e.style.visibility = c * o > .002 ? 'visible' : 'hidden'; });
+  if (picks.length) { const on = p < .77 ? -1 : p < 1.05 ? 0 : p < 1.355 ? 1 : 2; picks.forEach((b, i) => b.setAttribute('aria-pressed', i === on)); box.style.setProperty('--ang', still ? 1 : S(.77, .83, p)); }
+  if (!PLAN) root.classList.toggle('open', p < .05 && !still); box.style.setProperty('--dim', S(.53, .60, p).toFixed(3));
+  says.forEach(([n, [a, b, g, h]]) => { const v = (a < 0 ? 1 : S(a, b, p)) * (h > 8 || (still && a < 0 && p < .5) ? 1 : 1 - S(g, h, p)); n.style.opacity = v; n.style.visibility = v < .01 ? 'hidden' : 'visible'; const far = n.classList.contains('sh') ? 10 : 40; n.style.transform = `translateY(${((1 - (a < 0 ? 1 : S(a, b, p))) * far - (h > 8 || still ? 0 : S(g, h, p)) * far).toFixed(1)}px)`; });
+  return show; };
 const draw = now => {
   const k = box.dataset.p ? 1 : intro ? Math.min(1, (now - t0) / intro) : 1, p = PLAN ? .39 : cur, q = now / 1000;
   let c = PLAN ? orbit(v.yaw, v.pitch, v.d, tallP ? .92 : 1.18, [v.x, .1, v.z], tallP ? [0, .08] : [-.26, .02]) : path(p);
@@ -246,8 +253,7 @@ const draw = now => {
   const dusk = live * S(.40, .44, lp), fr = lampAt(lp)[0];
   if (sk > .002) { gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, shad.f); gl.viewport(0, 0, shad.n, shad.n); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(PS.p); gl.uniformMatrix4fv(PS.u.uLM, false, LM); gl.uniform4fv(PS.u.uQ, room); gl.uniform1f(PS.u.uGrow, grow); gl.uniform1f(PS.u.uCtr, 0); gl.uniform1f(PS.u.uMir, 0); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); gl.bindVertexArray(model); gl.drawElements(gl.TRIANGLES, T[2], gl.UNSIGNED_SHORT, 0); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindTexture(gl.TEXTURE_2D, shad.t); }
   const solid = (mir, o) => { const u = PM.u; gl.useProgram(PM.p); cam(u); res(u, o); gl.uniform4fv(u.uQ, room); gl.uniform1i(u.uDay, 2); gl.uniform1i(u.uNight, 3); gl.uniform1i(u.uRefl, 4); gl.uniform1i(u.uSh, 9); gl.uniformMatrix4fv(u.uSM, false, LM); gl.uniform3fv(u.uSun, sun); gl.uniform3fv(u.uSc, sc); [['uMir', mir], ['uN', n], ['uReal', real], ['uLine', line], ['uGlow', .16 * n * (1 - S(.62, .74, p))], ['uFade', fade], ['uGloss', mir ? 0 : PLAN ? n : S(.40, .5, p)], ['uExp', exp], ['uMint', S(.3, .4, p)], ['uGrow', grow], ['uCtr', .073 * fc], ['uTone', tone], ['uSk', sk], ['uRun', live], ['uFr', fr], ['uDusk', dusk]].forEach(([a, b]) => u[a] && gl.uniform1f(u[a], b)); gl.uniform4fv(u['uOv[0]'], fl.slice(0, 12)); gl.uniform3fv(u.uOt, fl.slice(12, 15)); gl.uniform4fv(u.uMain, fl.slice(15, 19)); gl.uniform4fv(u.uThin, fl.slice(19, 23)); gl.bindVertexArray(model); };
-  /* รูปจริงของแต่ละมุม */ let show = 0; angs.forEach((e, i) => { const [a, b, g, h] = TIME[i], c = S(a + .005, b, p), o = g > 8 ? 1 : 1 - S(g, h, p); show = Math.max(show, c * o); e.style.setProperty('--c', (c * 100).toFixed(2) + '%'); e.style.opacity = o; e.style.visibility = c * o > .002 ? 'visible' : 'hidden'; });
-  if (picks.length) { const on = p < .77 ? -1 : p < 1.05 ? 0 : p < 1.355 ? 1 : 2; picks.forEach((b, i) => b.setAttribute('aria-pressed', i === on)); box.style.setProperty('--ang', still ? 1 : S(.77, .83, p)); }
+  const show = page(p);
   gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.depthMask(true);
   const M0 = fb.ms, refl = n > .01;
   if (refl) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, fb.refl.f); gl.viewport(0, 0, fb.refl.w, fb.refl.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.frontFace(gl.CW); solid(1, fb.refl); gl.drawElements(gl.TRIANGLES, T[2], gl.UNSIGNED_SHORT, 0); gl.frontFace(gl.CCW); gl.bindTexture(gl.TEXTURE_2D, fb.refl.t); gl.generateMipmap(gl.TEXTURE_2D); }
@@ -282,8 +288,6 @@ const draw = now => {
   /* ชื่อห้อง ข้อความ และรูปจริง */
   if (PLAN && room0 !== undefined) labs.forEach(([m]) => m.classList.toggle('on', !!room0 && m.dataset.k === room0.dataset.k));
   labs.forEach(([m, w], i) => { const v0 = PLAN ? S(.5 + i * .04, .64 + i * .04, k) : S(.335 + i * .004, .355 + i * .004, p) * (1 - S(.445, .465, p)); m.style.opacity = v0; if (!v0) return; const d = w.map((a, j) => a - pos[j]), v = R.map(r => r[0] * d[0] + r[1] * d[1] + r[2] * d[2]); m.style.transform = `translate(${(((v[0] * F[0] / -v[2] + O[0]) * .5 + .5) * W).toFixed(1)}px,${((.5 - (v[1] * F[1] / -v[2] + O[1]) * .5) * H).toFixed(1)}px) translate(-50%,-50%)`; });
-  if (!PLAN) root.classList.toggle('open', p < .05 && !still); box.style.setProperty('--dim', S(.53, .60, p).toFixed(3));
-  says.forEach(([n, [a, b, g, h]]) => { const v = (a < 0 ? 1 : S(a, b, p)) * (h > 8 || (still && a < 0 && p < .5) ? 1 : 1 - S(g, h, p)); n.style.opacity = v; n.style.visibility = v < .01 ? 'hidden' : 'visible'; const far = n.classList.contains('sh') ? 10 : 40; n.style.transform = `translateY(${((1 - (a < 0 ? 1 : S(a, b, p))) * far - (h > 8 || still ? 0 : S(g, h, p)) * far).toFixed(1)}px)`; });
 };
 /* กดเลือกมุม */
 picks.forEach((b, i) => b.onclick = () => { const t = [.917, 1.227, 1.55][i]; if (still) { box.dataset.p = t; wake(); return; } scrollTo({ top: box.getBoundingClientRect().top + scrollY + t / END * (box.offsetHeight - H), behavior: 'smooth' }); });
@@ -294,12 +298,17 @@ const loop = now => { raf = 0; if (!seen || !ready) return; /* เมนูห�
   draw(now); if (!still) raf = requestAnimationFrame(loop); };
 const wake = () => { if (seen && ready && !raf) raf = requestAnimationFrame(loop); };
 onSize(stage, () => [W, H], () => { size(); if (PLAN && ready) aim(room0); wake(); });
+/* เน็ตช้า: ระหว่างรอ 3D โชว์โลโก้เส้นตรงตำแหน่งเดียวกับโลโก้ 3D เลื่อนแล้วเป็นภาพผังนิ่ง รูปจริงกับข้อความเดินตามปกติ จอจะได้ไม่ดำ */
+let hold = null; const wait = () => { if (ready || hold || PLAN || root.classList.contains('nogl')) return; const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); hold = document.createElement('div'); hold.className = 'hold'; hold.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', '-600 -60 1200 120');
+  LOGO.forEach(([g, p]) => { const l = document.createElementNS(NS, 'polyline'); l.setAttribute('points', p.map(([x, y]) => x + ',' + -y).join(' ')); if (g) l.setAttribute('class', 'g'); svg.append(l); }); hold.append(svg, document.createElement('i')); cv.after(hold);
+  let c = -1; const go = () => { if (ready || root.classList.contains('nogl')) return; if (seen) { const t = progress(); if (Math.abs(t - c) > .0002) { c = c < 0 || still ? t : c + (t - c) * .15; page(c); hold.style.setProperty('--w', S(.03, .16, c)); } } requestAnimationFrame(go); }; go(); };
+setTimeout(wait, 900); addEventListener('scroll', wait, { passive: true, once: true });
 /* ชี้ปุ่ม ลิงก์ หรือเมนูอยู่ กากบาทจางไป ไม่พาดทับตัวหนังสือ */
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { over = !!e.target.closest?.('a,button,dialog'); if (over) return; mouse = true; mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
 root.classList.add('gl'); size();
 /* 3D หลุดกลางทาง (เครื่องความจำน้อย หรือสลับแอป): กลับไปใช้รูปจริง */
-const gone = () => { if (root.classList.contains('nogl')) return; seen = ready = false; keepAt(box, () => { says.forEach(([n]) => n.removeAttribute('style')); labs.forEach(([m]) => m.style.opacity = 0); flat(); }); };
-prep().then(() => { aim(null); t0 = !PLAN && progress() > .02 ? -1e5 : performance.now() + 60; box.classList.add('ready'); wake(); }).catch(e => { console.error(e); gone(); });
+const gone = () => { if (root.classList.contains('nogl')) return; seen = ready = false; hold?.remove(); keepAt(box, () => { says.forEach(([n]) => n.removeAttribute('style')); labs.forEach(([m]) => m.style.opacity = 0); flat(); }); };
+prep().then(() => { aim(null); /* วาดทิ้งทุกช่วงของฉากก่อนโชว์ การ์ดจอเตรียมตัวเสร็จตั้งแต่ตอนนี้ ไม่สะดุดกลางการเลื่อน */ if (!PLAN && !still) { const c = progress(); for (const w of [.2, .3, .44, .6, 1, c]) { cur = w; draw(performance.now()); } cur = -1; $('.ang img', box).forEach(i => i.decode?.().catch(() => {})); } t0 = !PLAN && (hold || progress() > .02) ? -1e5 : performance.now() + 60; box.classList.add('ready'); wake(); if (hold) setTimeout(() => hold.remove(), 900); }).catch(e => { console.error(e); gone(); });
 new IntersectionObserver(e => { const was = seen; seen = e[e.length - 1].isIntersecting; if (!seen) root.classList.remove('open'); if (PLAN && seen && !box.dataset.in) { box.dataset.in = 1; t0 = performance.now() + 200; } wake(); }, { threshold: PLAN ? .25 : 0 }).observe(box);
 cv.addEventListener('webglcontextlost', gone);
 window.__th = { draw, get cur() { return cur; }, get scale() { return scale; } };
